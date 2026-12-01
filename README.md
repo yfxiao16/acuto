@@ -145,6 +145,31 @@ repeated unless you pass `on_in_flight="redo"`.
 is resumed; [docs/LONG_RUNS.md](https://github.com/yfxiao16/acuto/blob/main/docs/LONG_RUNS.md) has the design and
 its guarantees.
 
+## Sub-agents
+
+A parent agent can send sub-agents to do parts of a task at the same
+time. The developer defines the kinds of sub-agent (tools, model, step
+budget); the parent model decides when to spawn them and with which task.
+Each sub-agent runs under the parent's contracts on the tools it holds,
+and when all have ended, their calls are replayed into the parent's
+controller, so the parent's contracts count what they did.
+
+```python
+spawner = acuto.Spawner(
+    [acuto.SubagentType("prices", "Reads daily closes", tools=["query_bars"], model=haiku)],
+    tools=data_registry,
+)
+lead = acuto.Agent(opus, contracts=desk_contracts)
+lead.add_subagents(spawner)        # the lead gets a spawn_subagents tool
+```
+
+The call blocks until every sub-agent has ended and returns one report
+each: its status (`completed`, `max_steps`, `dead_end`, `error`), its
+answer and its calls.
+[`examples/research_subagents.py`](https://github.com/yfxiao16/acuto/blob/main/examples/research_subagents.py) runs a
+lead with two kinds of sub-agent; [docs/SUBAGENTS.md](https://github.com/yfxiao16/acuto/blob/main/docs/SUBAGENTS.md)
+has the details and the limits.
+
 ## Using Acuto from your own loop
 
 `acuto.Agent` is a reference loop over `acuto.Controller`, one session of
@@ -171,6 +196,8 @@ while True:
 - [SDK reference](https://github.com/yfxiao16/acuto/blob/main/docs/SDK.md): the public surface in three tiers, the
   contract DSL, where a contract library lives, flows, model adapters,
   and the extension points.
+- [Sub-agents](https://github.com/yfxiao16/acuto/blob/main/docs/SUBAGENTS.md): spawning sub-agents and how their
+  contracts are handed down.
 - [Design](https://github.com/yfxiao16/acuto/blob/main/docs/DESIGN.md) covers the runtime architecture.
 
 ## Citation

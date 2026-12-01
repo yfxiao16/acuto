@@ -4,6 +4,22 @@ All notable changes to Acuto are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project uses [semantic versioning](https://semver.org/).
 
+## [0.2.0a1] - 2026-12-01
+
+A pre-release for early users; the sub-agent interface may change before
+0.2.0.
+
+### Added
+- Sub-agents (`acuto.subagents`): `SubagentType` declares a kind of
+  sub-agent (tools, model, step budget, instructions, extra rules);
+  `Spawner` gives a parent the `spawn_subagents` tool, which runs the
+  requested sub-agents at the same time, each under the parent's safety
+  contracts on its tools, waits for all of them, replays their calls into
+  the parent's controller and returns one report per sub-agent.
+  `Agent.add_subagents` wires a spawner into an agent; a parent in its
+  own loop calls `Spawner.bind`. See `docs/SUBAGENTS.md` and
+  `examples/research_subagents.py`.
+
 ## [0.1.1]
 
 Initial SDK release. The framework includes the contract DSL (`action` /
@@ -74,4 +90,5 @@ compaction, recall, checkpoints, and resume.
   request rejected as expired; the request timeout is a setting (180
   seconds by default).
 
+[0.2.0a1]: https://github.com/yfxiao16/acuto/releases/tag/v0.2.0a1
 [0.1.1]: https://github.com/yfxiao16/acuto/releases/tag/v0.1.1

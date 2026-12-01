@@ -32,6 +32,7 @@ from acuto.library import ContractLibrary
 from acuto.loop import Compactor, Frame, RunResult, iterate
 from acuto.models.base import Model
 from acuto.tools import Tool, ToolRegistry
+from acuto.tracing import Tracer
 
 
 class Agent:
@@ -71,6 +72,7 @@ class Agent:
         self.probe_cache = ResidualPolicyCache() if cache else None
         self.library: ContractLibrary | None = None
         self.last_result: RunResult | None = None
+        self.spawners: list = []  # acuto.subagents.Spawner, bound on every run
         if contracts is not None:
             self.attach(contracts)
 
@@ -86,6 +88,15 @@ class Agent:
             self.library = contracts
         else:
             self.library = ContractLibrary("attached", list(contracts))
+        return self
+
+    def add_subagents(self, spawner) -> "Agent":
+        """Give this agent a :class:`~acuto.subagents.Spawner`: its
+        ``spawn_subagents`` tool is registered here, and on every run the
+        spawner is bound to the run's controller (whose contracts the
+        sub-agents inherit and into which their calls are replayed)."""
+        self.registry.register(spawner.tool())
+        self.spawners.append(spawner)
         return self
 
     # ------------------------------------------------------------------
@@ -122,9 +133,26 @@ class Agent:
                 model=type(self.model).__name__ if self.model is not None else None,
                 control_mode=self.control_mode,
             )
+        controller = None
+        if self.spawners:
+            from acuto.controller import Controller
+
+            # Built here, as iterate() would, so the spawners can be bound.
+            controller = Controller(
+                self.library,
+                tools=self.registry,
+                tracer=Tracer(trace_path),
+                predicate_evaluator=self.predicate_evaluator,
+                control_mode=self.control_mode,
+                cache=self.probe_cache,
+                mask_granularity=self.mask_granularity,
+            )
+            for spawner in self.spawners:
+                spawner.bind(controller)
         gen = iterate(
             task,
             model=self.model,
+            controller=controller,
             tools=self.registry,
             contracts=self.library,
             flow=self.flow,

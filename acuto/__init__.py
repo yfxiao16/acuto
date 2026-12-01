@@ -91,13 +91,14 @@ from acuto.loop import (
     run,
 )
 from acuto.obligations import ActiveObligation, ObligationEngine, ObligationSpec
+from acuto.subagents import Spawner, SubagentRun, SubagentType
 from acuto.tools import Tool, ToolExecutor, ToolRegistry, ToolResult
 from acuto.tracing import Tracer
 
 # Back-compat alias from v0.0.1 (FreeAgent was renamed to FreeFlow).
 FreeAgent = FreeFlow
 
-__version__ = "0.1.1"
+__version__ = "0.2.0a1"
 
 # The SDK surface, in three tiers. Everything below stays importable from
 # ``acuto`` (nothing was removed); the tiers say what a user needs first.
@@ -118,6 +119,10 @@ __all__ = [
     "FreeFlow",
     "Frame",
     "RunResult",
+    # Sub-agents: a parent hands subtasks to sub-agents it spawns.
+    "Spawner",
+    "SubagentType",
+    "SubagentRun",
     # Tier 2 — embed Acuto in your own loop: one session of control, driven
     # step by step, plus the types its methods return.
     "Controller",

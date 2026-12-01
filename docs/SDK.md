@@ -14,6 +14,7 @@ the first.
 | Tier | Names | Use it for |
 |---|---|---|
 | Write an agent | `Agent`, `models`, `Tool`, `ToolRegistry`, `ContractLibrary`, `action`, `after`, `when`, `ag`, `GraphFlow`, `FreeFlow`, `Frame`, `RunResult` | Declare tools, contracts, and an optional flow; let Acuto drive the loop. |
+| Sub-agents | `Spawner`, `SubagentType`, `SubagentRun` | Let a parent agent spawn sub-agents and wait for their reports ([SUBAGENTS.md](SUBAGENTS.md)). |
 | Embed in your loop | `Controller`, `CallOutcome`, `as_action`, `ProposedAction`, `StepDecision`, `StepKind`, `Decision`, `DecisionKind`, `ReturnVerdict`, `ToolResult`, `run`, `iterate` | Keep your own loop and model call; Acuto masks, routes, verifies, commits. |
 | Extend | `PredicateEvaluator`, `PredicateContext`, `LocalPredicateEvaluator`, `Fact`, `FactStore`, `Flow`, `FlowContext`, `CustomRule`, `Contract`, `CompiledContracts`, `compile_contracts`, `VerifyReport`, `ContractConflictError`, `SymbolicController`, `ContractBackend`, `LTLfBackend`, `ResidualPolicyCache`, obligation types, `ToolExecutor`, `Tracer` | Custom predicates, raw formulas, custom flows, the cache, the underlying controller. |
 
