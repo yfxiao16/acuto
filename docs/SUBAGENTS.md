@@ -6,7 +6,7 @@ own, with its own tools, model and controller. This page covers what the
 developer decides, what the parent decides, how the contracts are
 handed down, and how the parent's contracts see what the sub-agents did.
 
-Status: new in 0.2.0a1. The interface may still change before 0.2.0.
+New in 0.2.0.
 
 ## Who decides what
 
